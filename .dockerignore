@@ -1,0 +1,10 @@
+.env
+.venv/
+.git/
+data/
+output/
+tests/
+**/__pycache__/
+*.egg-info/
+.pytest_cache/
+CLAUDE.md
