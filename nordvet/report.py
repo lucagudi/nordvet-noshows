@@ -143,7 +143,7 @@ def build_context(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
         "day": day,
         "window": window,
         "daily_spark": sparkline([d["no_show_rate"] for d in daily], max(d["no_show_rate"] or 0 for d in daily),
-                                 width=160, height=32),
+                                 width=360, height=64),
         "clinics": clinics,
         "max_rate": max_rate,
         "services": services,

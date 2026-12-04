@@ -18,6 +18,6 @@ def test_renders_report_with_provisional_banner(build, tmp_path):
     html = render(con, tmp_path).read_text()
 
     assert "Thursday 3 December 2026" in html
-    assert "Provisional:" in html
+    assert "1 of Thursday's appointments are not yet marked" in html
     assert "Test DK" in html
     assert (tmp_path / "report-2026-12-03.html").exists()

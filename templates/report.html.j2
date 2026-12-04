@@ -65,12 +65,42 @@
   .sub, .note { color: var(--ink-60); }
   .note { font-size: 13px; line-height: 1.5; }
 
-  .banner { display: flex; gap: 10px; align-items: flex-start; }
-  .tiles { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 24px; margin-top: 12px; }
-  .tile .label { font: 400 11px/1.5 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-60); }
-  .tile .value { font-size: 40px; line-height: 1; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; margin: 8px 0; }
-  .tile.hero .value { font-size: 72px; }
-  .tile .delta { font-size: 13px; color: var(--ink-60); }
+  .topbar { display: flex; gap: 6px; }
+  .chip {
+    display: flex; align-items: center; height: 38px; padding: 0 14px; white-space: nowrap;
+    background: rgb(29 29 27 / 0.06); border-radius: var(--radius); font: 500 12px/16px var(--font-sans);
+  }
+  .chip.brand { font-size: 15px; font-weight: 600; letter-spacing: -0.025em; }
+  .chip.grow { flex: 1; }
+  .chip.dark { background: var(--ink); color: var(--paper); font-weight: 600; }
+
+  .hero { padding-top: clamp(64px, 10vw, 144px); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: 24px; }
+  .hero h1 { max-width: 16ch; }
+  .hero-intro { max-width: 46ch; font-size: 16px; line-height: 1.375; color: var(--ink-60); }
+  .hero-intro strong, .notice strong { color: var(--ink); font-weight: 600; }
+
+  .notice {
+    display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; margin-top: clamp(40px, 5vw, 64px);
+    padding: 18px 20px; background: var(--accent); border-radius: var(--radius); font-size: 15px; line-height: 1.375;
+  }
+  .notice .tag { padding-top: 3px; }
+
+  .panel.dark { background: var(--warm); color: var(--paper); }
+  .panel.dark .strip { background: var(--taupe); border-bottom: 0; }
+  .kpis { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; padding: clamp(28px, 4vw, 56px) clamp(20px, 3.5vw, 56px) clamp(28px, 4vw, 48px); }
+  .kpi { display: flex; flex-direction: column; padding: 0 24px; border-left: 1px solid rgb(240 240 240 / 0.15); }
+  .kpi:first-child { padding-left: 0; border-left: 0; }
+  .kpi .label { font: 400 11px/1.5 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: rgb(240 240 240 / 0.7); }
+  .kpi .value { margin: 20px 0 12px; font-size: clamp(40px, 4.4vw, 64px); line-height: 0.92; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+  .kpi.hero .value { font-size: clamp(72px, 10vw, 144px); }
+  .kpi .delta { font-size: 14px; line-height: 1.375; color: rgb(240 240 240 / 0.7); }
+  .kpi .delta strong { color: var(--paper); font-weight: 500; }
+  .kpi .trendline { margin-top: auto; padding-top: 32px; max-width: 360px; }
+  .kpi svg.spark { display: block; width: 100%; height: auto; }
+  .kpi svg.spark polyline { stroke: var(--accent); stroke-width: 2; }
+  .kpi svg.spark circle { fill: var(--accent); stroke: var(--warm); }
+  .axis { display: flex; justify-content: space-between; margin-top: 8px; color: rgb(240 240 240 / 0.6); }
 
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th {
@@ -109,7 +139,13 @@
   dl.defs { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 13px; color: var(--ink-60); margin: 8px 0 0; }
   dl.defs dt { color: var(--ink); }
 
-  @media (max-width: 900px) { .tiles, .two-col { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .two-col, .hero-grid, .notice { grid-template-columns: 1fr; }
+    .chip.meta { display: none; }
+    .kpis { grid-template-columns: 1fr 1fr; gap: 28px 0; }
+    .kpi.hero { grid-column: 1 / -1; padding: 0; }
+    .kpi:nth-child(2) { padding-left: 0; border-left: 0; }
+  }
   @media print {
     :root { --bg: #FFFFFF; }
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -121,49 +157,65 @@
 </head>
 <body>
 <main>
-  <header>
-    <h1>No-shows · {{ ctx.report_date.strftime("%A %-d %B %Y") }}</h1>
-    <div class="sub">Nordvet morning report · {{ clinics|length }} active clinics · VetOne data synced {{ synced_local.strftime("%-d %b %H:%M") }}</div>
+  <header class="topbar">
+    <div class="chip brand">Nordvet</div>
+    <div class="chip grow">No-show report</div>
+    <div class="chip meta">{{ clinics|length }} active clinics · DK / SE</div>
+    <div class="chip meta">VetOne synced {{ synced_local.strftime("%-d %b %H:%M") }}</div>
+    <div class="chip dark">{{ ctx.report_date.strftime("%a %-d %b") }}</div>
   </header>
 
-  {% if day.unresolved %}
-  <section class="banner" role="note">
-    <span class="icon" aria-hidden="true">!</span>
-    <div><strong>Provisional:</strong> {{ day.unresolved }} of yesterday's appointments are not yet marked as attended or no-show in VetOne.
-      Clinics often record no-shows a day or more late, so yesterday's rate is likely to rise. Every morning's report recalculates the previous days.</div>
+  <section class="hero" aria-label="Report">
+    <div class="eyebrow">Morning report</div>
+    <div class="hero-grid">
+      <h1 class="display">No-shows on {{ ctx.report_date.strftime("%A %-d %B %Y") }}.</h1>
+      <p class="hero-intro">How Nordvet's {{ clinics|length }} clinics did on {{ ctx.report_date.strftime("%A") }}, which of them need attention,
+        and what missed appointments cost. <strong>Judge clinics on the 28-day figures:</strong> one day is only 20–60 appointments per clinic.</p>
+    </div>
+    {% if day.unresolved %}
+    <div class="notice" role="note">
+      <span class="tag">Provisional</span>
+      <p><strong>{{ day.unresolved }} of {{ ctx.report_date.strftime("%A") }}'s appointments are not yet marked</strong> as attended or no-show in VetOne.
+        Clinics often record no-shows a day or more late, so this rate is likely to rise. Every morning's report recalculates the previous days.</p>
+    </div>
+    {% endif %}
   </section>
-  {% endif %}
 
   <section aria-label="Headline numbers">
-    <h2>Network</h2>
-    <div class="tiles">
-      <div class="tile hero">
-        <div class="label">No-show rate, {{ ctx.report_date.strftime("%A") }}</div>
-        <div class="value">{{ day.no_show_rate|pct }}</div>
-        <div class="delta">28-day average {{ window.no_show_rate|pct }}</div>
-        {% if daily_spark %}
-        <svg class="spark" width="{{ daily_spark.width }}" height="{{ daily_spark.height }}" role="img"
-             aria-label="Daily network no-show rate over the last 28 days">
-          <title>Daily network no-show rate, last 28 days</title>
-          <polyline points="{{ daily_spark.points }}"/>
-          <circle cx="{{ daily_spark.end[0] }}" cy="{{ daily_spark.end[1] }}" r="4"/>
-        </svg>
-        {% endif %}
-      </div>
-      <div class="tile">
-        <div class="label">No-shows</div>
-        <div class="value">{{ day.no_shows|num }}</div>
-        <div class="delta">of {{ (day.attended + day.no_shows)|num }} appointments</div>
-      </div>
-      <div class="tile">
-        <div class="label">Vet hours lost</div>
-        <div class="value">{{ (day.no_show_minutes / 60)|num }}</div>
-        <div class="delta">{{ (window.no_show_minutes / 60)|num }} h in 28 days</div>
-      </div>
-      <div class="tile">
-        <div class="label">Est. value lost (DKK)</div>
-        <div class="value">{{ day.no_show_value_dkk|num }}</div>
-        <div class="delta">{{ window.no_show_value_dkk|num }} in 28 days</div>
+    <div class="panel dark">
+      <div class="strip"><span>Network · {{ ctx.report_date.strftime("%A %-d %B") }}</span><span class="count">01</span></div>
+      <div class="kpis">
+        <div class="kpi hero">
+          <div class="label">No-show rate</div>
+          <div class="value">{{ day.no_show_rate|pct }}</div>
+          <div class="delta">28-day average <strong>{{ window.no_show_rate|pct }}</strong></div>
+          {% if daily_spark %}
+          <div class="trendline">
+            <svg class="spark" viewBox="0 0 {{ daily_spark.width }} {{ daily_spark.height }}" width="{{ daily_spark.width }}" height="{{ daily_spark.height }}"
+                 role="img" aria-label="Daily network no-show rate over the last 28 days">
+              <title>Daily network no-show rate, last 28 days</title>
+              <polyline points="{{ daily_spark.points }}"/>
+              <circle cx="{{ daily_spark.end[0] }}" cy="{{ daily_spark.end[1] }}" r="4"/>
+            </svg>
+            <div class="axis tag"><span>{{ ctx.window_start.strftime("%-d %b") }}</span><span>{{ ctx.report_date.strftime("%-d %b") }}</span></div>
+          </div>
+          {% endif %}
+        </div>
+        <div class="kpi">
+          <div class="label">No-shows</div>
+          <div class="value">{{ day.no_shows|num }}</div>
+          <div class="delta">of {{ (day.attended + day.no_shows)|num }} appointments</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Vet hours lost</div>
+          <div class="value">{{ (day.no_show_minutes / 60)|num }}</div>
+          <div class="delta"><strong>{{ (window.no_show_minutes / 60)|num }} h</strong> in 28 days</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Est. value lost, DKK</div>
+          <div class="value">{{ day.no_show_value_dkk|num }}</div>
+          <div class="delta"><strong>{{ window.no_show_value_dkk|num }}</strong> in 28 days</div>
+        </div>
       </div>
     </div>
   </section>
