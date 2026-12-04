@@ -52,7 +52,7 @@
   .mono { font-family: var(--font-mono); }
   .num { font-variant-numeric: tabular-nums; }
 
-  section { padding: clamp(48px, 7vw, 96px) 0 0; }
+  section { padding: clamp(40px, 4.5vw, 64px) 0 0; }
   .panel { background: var(--surface); border-radius: var(--radius); overflow: hidden; }
   .strip {
     display: flex; justify-content: space-between; align-items: center; gap: 16px;
@@ -74,21 +74,21 @@
   .chip.grow { flex: 1; }
   .chip.dark { background: var(--ink); color: var(--paper); font-weight: 600; }
 
-  .hero { padding-top: clamp(64px, 10vw, 144px); }
+  .hero { padding-top: clamp(32px, 4vw, 56px); }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-top: 24px; }
   .hero h1 { max-width: 16ch; }
   .hero-intro { max-width: 46ch; font-size: 16px; line-height: 1.375; color: var(--ink-60); }
   .hero-intro strong, .notice strong { color: var(--ink); font-weight: 600; }
 
   .notice {
-    display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; margin-top: clamp(40px, 5vw, 64px);
+    display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; margin-top: clamp(24px, 3vw, 40px);
     padding: 18px 20px; background: var(--accent); border-radius: var(--radius); font-size: 15px; line-height: 1.375;
   }
   .notice .tag { padding-top: 3px; }
 
   .panel.dark { background: var(--warm); color: var(--paper); }
   .panel.dark .strip { background: var(--taupe); border-bottom: 0; }
-  .kpis { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; padding: clamp(28px, 4vw, 56px) clamp(20px, 3.5vw, 56px) clamp(28px, 4vw, 48px); }
+  .kpis { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; padding: clamp(24px, 3vw, 40px) clamp(20px, 3.5vw, 56px) clamp(24px, 3vw, 36px); }
   .kpi { display: flex; flex-direction: column; padding: 0 24px; border-left: 1px solid rgb(240 240 240 / 0.15); }
   .kpi:first-child { padding-left: 0; border-left: 0; }
   .kpi .label { font: 400 11px/1.5 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: rgb(240 240 240 / 0.7); }
@@ -96,7 +96,7 @@
   .kpi.hero .value { font-size: clamp(72px, 10vw, 144px); }
   .kpi .delta { font-size: 14px; line-height: 1.375; color: rgb(240 240 240 / 0.7); }
   .kpi .delta strong { color: var(--paper); font-weight: 500; }
-  .kpi .trendline { margin-top: auto; padding-top: 32px; max-width: 360px; }
+  .kpi .trendline { margin-top: auto; padding-top: 24px; max-width: 360px; }
   .kpi svg.spark { display: block; width: 100%; height: auto; }
   .kpi svg.spark polyline { stroke: var(--accent); stroke-width: 2; }
   .kpi svg.spark circle { fill: var(--accent); stroke: var(--warm); }
@@ -104,7 +104,7 @@
 
   .section-head {
     display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px 32px; align-items: end;
-    padding-top: 20px; margin-bottom: clamp(28px, 3.5vw, 48px); border-top: 1px solid var(--line);
+    padding-top: 20px; margin-bottom: clamp(20px, 2.5vw, 32px); border-top: 1px solid var(--line);
   }
   .section-head .eyebrow { grid-column: 1 / -1; }
   .section-head h2 { max-width: 18ch; }
@@ -177,14 +177,14 @@
   .defs dd { font-size: 15px; line-height: 1.375; color: var(--ink-60); }
   .defs dt:first-of-type, .defs dd:first-of-type { padding-top: 0; }
 
-  .footer { margin-top: clamp(64px, 9vw, 128px); background: var(--night); color: var(--paper); padding: clamp(32px, 4.5vw, 56px) clamp(20px, 3.5vw, 56px) 24px; }
+  .footer { margin-top: clamp(40px, 4.5vw, 64px); background: var(--night); color: var(--paper); padding: clamp(32px, 4.5vw, 56px) clamp(20px, 3.5vw, 56px) 24px; }
   .footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
   .footer .brand { font-size: 28px; font-weight: 500; letter-spacing: -0.025em; line-height: 1; }
   .footer .brand span { display: block; margin-top: 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: rgb(240 240 240 / 0.6); }
   .footer dt { margin-bottom: 10px; color: rgb(240 240 240 / 0.5); }
   .footer dd { font-size: 14px; line-height: 1.5; }
   .footer-base {
-    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: clamp(40px, 5vw, 72px); padding-top: 16px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: clamp(28px, 3.5vw, 48px); padding-top: 16px;
     border-top: 1px solid rgb(240 240 240 / 0.12); font-size: 13px; color: rgb(240 240 240 / 0.6);
   }
   .footer-base strong { color: var(--paper); font-weight: 500; }
