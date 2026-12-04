@@ -102,27 +102,46 @@
   .kpi svg.spark circle { fill: var(--accent); stroke: var(--warm); }
   .axis { display: flex; justify-content: space-between; margin-top: 8px; color: rgb(240 240 240 / 0.6); }
 
+  .section-head {
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px 32px; align-items: end;
+    padding-top: 20px; margin-bottom: clamp(28px, 3.5vw, 48px); border-top: 1px solid var(--line);
+  }
+  .section-head .eyebrow { grid-column: 1 / -1; }
+  .section-head h2 { max-width: 18ch; }
+  .section-head p { max-width: 52ch; }
+
+  .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th {
-    text-align: left; vertical-align: bottom; padding: 10px 12px; border-bottom: 1px solid var(--line-strong);
-    font: 400 10px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-60);
+    text-align: left; vertical-align: bottom; padding: 14px 12px 10px; border-bottom: 1px solid var(--line-strong);
+    font: 400 10px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-60); white-space: nowrap;
   }
-  td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th:first-child, td:first-child { padding-left: 20px; }
+  th:last-child, td:last-child { padding-right: 20px; }
+  tbody tr:last-child td { border-bottom: 0; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.day { color: var(--ink-60); }
+  td.clinic { font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+  tr.flagged td { background: rgb(255 189 2 / 0.10); }
   .country { font: 400 10px/1 var(--font-mono); letter-spacing: 0.1em; color: var(--ink-60); margin-left: 6px; }
-  .status { white-space: nowrap; }
+  .flag { display: inline-flex; align-items: center; gap: 8px; font: 500 10px/1.5 var(--font-mono); letter-spacing: 0.18em; text-transform: uppercase; }
+  .flag::before { content: ""; width: 6px; height: 6px; background: var(--accent); }
   td.spark-cell { white-space: nowrap; }
-  .trend { font: 400 10px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-60); margin-left: 6px; }
+  .trend { font: 400 10px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-60); margin-left: 8px; }
 
-  .ratebar { display: flex; align-items: center; gap: 10px; }
-  .ratebar .track { position: relative; width: 120px; height: 8px; }
+  .ratebar { display: flex; align-items: center; gap: 12px; }
+  .ratebar .track { position: relative; width: 140px; height: 8px; background: rgb(29 29 27 / 0.06); }
   .ratebar .fill { height: 8px; background: var(--series-1); border-radius: 0 var(--radius) var(--radius) 0; }
-  .ratebar .median { position: absolute; top: -4px; width: 1px; height: 16px; background: var(--ink-60); }
+  tr.flagged .ratebar .fill { background: var(--series-2); }
+  .ratebar .median { position: absolute; top: -4px; width: 1px; height: 16px; background: var(--ink); }
   .ratebar .val { font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
 
   svg.spark { vertical-align: middle; overflow: visible; }
   svg.spark polyline { fill: none; stroke: var(--series-1); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
   svg.spark circle { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+  tr.flagged svg.spark polyline { stroke: var(--series-2); }
+  tr.flagged svg.spark circle { fill: var(--series-2); }
 
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
   .hbars { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; align-items: center; margin-top: 16px; }
@@ -140,7 +159,7 @@
   dl.defs dt { color: var(--ink); }
 
   @media (max-width: 900px) {
-    .two-col, .hero-grid, .notice { grid-template-columns: 1fr; }
+    .two-col, .hero-grid, .notice, .section-head { grid-template-columns: 1fr; }
     .chip.meta { display: none; }
     .kpis { grid-template-columns: 1fr 1fr; gap: 28px 0; }
     .kpi.hero { grid-column: 1 / -1; padding: 0; }
@@ -221,57 +240,65 @@
   </section>
 
   <section aria-label="Clinics">
-    <h2>Clinics</h2>
-    <div class="note">Sorted by 28-day no-show rate. Flagged when the 28-day rate is at least 1.5× the network median ({{ findings.median|pct }}, marked | on the bars).
-      One day is only 20–60 appointments per clinic, so judge clinics on the 28-day figure.</div>
-    <table>
-      <thead>
-        <tr>
-          <th>Clinic</th>
-          <th class="n">{{ ctx.report_date.strftime("%a") }}<br>no-shows</th>
-          <th class="n">{{ ctx.report_date.strftime("%a") }}<br>rate</th>
-          <th class="n">Not yet<br>marked</th>
-          <th>28-day no-show rate</th>
-          <th>Weekly rate,<br>last 8 weeks</th>
-          <th class="n">Vet hours<br>lost, 28d</th>
-          <th class="n">Est. DKK<br>lost, 28d</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-      {% for c in clinics %}
-        <tr class="{{ 'flagged' if c.is_flagged }}">
-          <td>{{ c.clinic_name | replace("Nordvet ", "") }}<span class="country">{{ c.country }}</span></td>
-          <td class="n">{{ c.day_no_shows }} / {{ c.day_attended + c.day_no_shows }}</td>
-          <td class="n">{{ c.day_no_show_rate|pct(0) }}</td>
-          <td class="n">{{ c.day_unresolved or "" }}</td>
-          <td>
-            <div class="ratebar" title="{{ c.no_shows_28d }} no-shows of {{ c.attended_28d + c.no_shows_28d }} appointments">
-              <div class="track">
-                <div class="fill" style="width: {{ (100 * (c.no_show_rate_28d or 0) / max_rate) | round(1) }}%"></div>
-                <div class="median" style="left: {{ (100 * findings.median / max_rate) | round(1) }}%"></div>
+    <div class="section-head">
+      <div class="eyebrow">Clinics</div>
+      <h2 class="h2">Which clinics need attention.</h2>
+      <p class="body-sm">Sorted by 28-day no-show rate. A clinic is flagged when its 28-day rate is at least 1.5× the network median
+        ({{ findings.median|pct }}, the thin line on each bar). Day columns are shown for context only.</p>
+    </div>
+    <div class="panel">
+      <div class="strip"><span>Scorecard · {{ clinics|length }} clinics · {{ findings.flagged|length }} flagged</span><span class="count">02</span></div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Clinic</th>
+            <th class="n">{{ ctx.report_date.strftime("%a") }}<br>no-shows</th>
+            <th class="n">{{ ctx.report_date.strftime("%a") }}<br>rate</th>
+            <th class="n">Not yet<br>marked</th>
+            <th>28-day<br>no-show rate</th>
+            <th>Weekly rate,<br>last 8 weeks</th>
+            <th class="n">Vet hours<br>lost, 28d</th>
+            <th class="n">Est. DKK<br>lost, 28d</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for c in clinics %}
+          <tr class="{{ 'flagged' if c.is_flagged }}">
+            <td class="clinic">{{ c.clinic_name | replace("Nordvet ", "") }}<span class="country">{{ c.country }}</span></td>
+            <td class="n day">{{ c.day_no_shows }} / {{ c.day_attended + c.day_no_shows }}</td>
+            <td class="n day">{{ c.day_no_show_rate|pct(0) }}</td>
+            <td class="n day">{{ c.day_unresolved or "" }}</td>
+            <td>
+              <div class="ratebar" title="{{ c.no_shows_28d }} no-shows of {{ c.attended_28d + c.no_shows_28d }} appointments">
+                <div class="track">
+                  <div class="fill" style="width: {{ (100 * (c.no_show_rate_28d or 0) / max_rate) | round(1) }}%"></div>
+                  <div class="median" style="left: {{ (100 * findings.median / max_rate) | round(1) }}%"></div>
+                </div>
+                <span class="val">{{ c.no_show_rate_28d|pct }}</span>
               </div>
-              <span class="val">{{ c.no_show_rate_28d|pct }}</span>
-            </div>
-          </td>
-          <td class="spark-cell">
-            {% if c.spark %}
-            <svg class="spark" width="{{ c.spark.width }}" height="{{ c.spark.height }}" role="img"
-                 aria-label="Weekly no-show rate: {% for r in c.weekly_rates_8w %}{{ r|pct(0) }}{{ ', ' if not loop.last }}{% endfor %}">
-              <title>Weekly no-show rate, oldest to newest: {% for r in c.weekly_rates_8w %}{{ r|pct(0) }}{{ ', ' if not loop.last }}{% endfor %}</title>
-              <polyline points="{{ c.spark.points }}"/>
-              <circle cx="{{ c.spark.end[0] }}" cy="{{ c.spark.end[1] }}" r="3"/>
-            </svg>
-            <span class="trend">{{ c.trend if c.trend != "steady" }}</span>
-            {% endif %}
-          </td>
-          <td class="n">{{ (c.no_show_minutes_28d / 60)|num }}</td>
-          <td class="n">{{ c.no_show_value_dkk_28d|num }}</td>
-          <td class="status">{% if c.is_flagged %}<span class="icon" aria-hidden="true">▲</span> High{% endif %}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
+            </td>
+            <td class="spark-cell">
+              {% if c.spark %}
+              <svg class="spark" width="{{ c.spark.width }}" height="{{ c.spark.height }}" role="img"
+                   aria-label="Weekly no-show rate: {% for r in c.weekly_rates_8w %}{{ r|pct(0) }}{{ ', ' if not loop.last }}{% endfor %}">
+                <title>Weekly no-show rate, oldest to newest: {% for r in c.weekly_rates_8w %}{{ r|pct(0) }}{{ ', ' if not loop.last }}{% endfor %}</title>
+                <polyline points="{{ c.spark.points }}"/>
+                <circle cx="{{ c.spark.end[0] }}" cy="{{ c.spark.end[1] }}" r="3"/>
+              </svg>
+              {% if c.trend != "steady" %}<span class="trend">{{ "↑" if c.trend == "rising" else "↓" }} {{ c.trend }}</span>{% endif %}
+              {% endif %}
+            </td>
+            <td class="n">{{ (c.no_show_minutes_28d / 60)|num }}</td>
+            <td class="n">{{ c.no_show_value_dkk_28d|num }}</td>
+            <td class="status">{% if c.is_flagged %}<span class="flag">High</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
   </section>
 
   <section aria-label="Findings">
