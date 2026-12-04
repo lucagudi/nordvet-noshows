@@ -143,23 +143,42 @@
   tr.flagged svg.spark polyline { stroke: var(--series-2); }
   tr.flagged svg.spark circle { fill: var(--series-2); }
 
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-  .hbars { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; align-items: center; margin-top: 16px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .split-intro { display: flex; flex-direction: column; gap: 28px; align-items: flex-start; }
+  .split-intro h2 { max-width: 12ch; }
+  .split-intro p { max-width: 36ch; }
+
+  .findings { list-style: none; padding: 0; counter-reset: finding; }
+  .finding { counter-increment: finding; padding: 24px 0 28px; border-bottom: 1px solid var(--line); }
+  .finding:first-child { padding-top: 0; }
+  .finding .meta { color: var(--ink-60); margin-bottom: 14px; }
+  .finding .meta::before { content: counter(finding, decimal-leading-zero) "  ·  "; white-space: pre; }
+  .finding h3 { max-width: 28ch; margin-bottom: 12px; }
+  .finding p { max-width: 58ch; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chart { padding: 24px 20px 28px; }
+  .chart h3 { margin-bottom: 6px; }
+  .group-title { margin: 28px 0 0; color: var(--ink-60); }
+  .hbars { display: grid; grid-template-columns: 120px 1fr; gap: 10px 16px; align-items: center; margin-top: 14px; }
   .hbars .cat { font-size: 14px; }
   .hbars .bars { display: flex; flex-direction: column; gap: 2px; }
   .hbars .bar-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
   .hbars .bar { height: 10px; border-radius: 0 var(--radius) var(--radius) 0; min-width: 2px; }
   .s1 { background: var(--series-1); }
   .s2 { background: var(--series-2); }
-  .legend { display: flex; gap: 20px; margin-top: 12px; font: 400 11px/1.5 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-60); }
-  .legend .key { display: inline-block; width: 8px; height: 8px; margin-right: 8px; vertical-align: 0; }
+  .legend { display: flex; gap: 20px; margin-top: 16px; font: 400 11px/1.5 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-60); }
+  .legend .key { display: inline-block; width: 8px; height: 8px; margin-right: 8px; }
+  .chart + .table-wrap { border-top: 1px solid var(--line); }
 
-  .findings li { margin-bottom: 8px; }
-  dl.defs { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 13px; color: var(--ink-60); margin: 8px 0 0; }
-  dl.defs dt { color: var(--ink); }
+  .defs { display: grid; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); }
+  .defs dt, .defs dd { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .defs dt { font: 500 11px/1.9 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; padding-right: 16px; }
+  .defs dd { font-size: 15px; line-height: 1.375; color: var(--ink-60); }
+  .defs dt:first-of-type, .defs dd:first-of-type { padding-top: 0; }
 
   @media (max-width: 900px) {
-    .two-col, .hero-grid, .notice, .section-head { grid-template-columns: 1fr; }
+    .two-col, .hero-grid, .notice, .section-head, .split { grid-template-columns: 1fr; }
     .chip.meta { display: none; }
     .kpis { grid-template-columns: 1fr 1fr; gap: 28px 0; }
     .kpi.hero { grid-column: 1 / -1; padding: 0; }
@@ -302,43 +321,73 @@
   </section>
 
   <section aria-label="Findings">
-    <h2>What the data shows</h2>
-    <ul class="findings">
-      {% if findings.flagged %}
-      <li><strong>{{ findings.flagged|length }} clinics stand out.</strong>
-        {% for c in findings.flagged %}{{ c.clinic_name | replace("Nordvet ", "") }} ({{ c.no_show_rate_28d|pct }}{{ ", " ~ c.trend if c.trend != "steady" }}){{ ", " if not loop.last else "" }}{% endfor %}
-        against a network median of {{ findings.median|pct }}.
-        {% if findings.all_vets_above_median %}Every vet in these clinics is above the network median, so it points to how the clinic books and reminds, not to individual vets.{% endif %}</li>
-      {% endif %}
-      {% if findings.lead_short and findings.lead_long %}
-      <li><strong>The further ahead the booking, the more no-shows.</strong>
-        Appointments booked less than a day ahead are missed {{ findings.lead_short.rate_all|pct }} of the time; booked 14+ days ahead, {{ findings.lead_long.rate_all|pct }}
-        ({{ findings.lead_long.rate_flagged|pct }} in the flagged clinics). A reminder a day or two before long-lead appointments is the cheapest lever to try first.</li>
-      {% endif %}
-      <li><strong>Surgery and dental are rarely missed but expensive when they are.</strong>
-        They are {{ findings.high_value_share_of_no_shows|pct(0) }} of no-shows but {{ findings.high_value_share_of_value|pct(0) }} of the estimated value lost in the last 28 days. Deposits or confirmation calls for these could pay for themselves.</li>
-      <li><strong>Repeat no-shows matter.</strong>
-        {{ findings.repeat.repeat_patients|num }} patients have missed two or more appointments since {{ findings.history_start.strftime('%-d %B') }}; they account for {{ findings.repeat.share_of_no_shows_from_repeaters|pct(0) }} of all no-shows.</li>
-      <li><strong>No-shows are recorded inconsistently.</strong>
-        {{ findings.after_start_share|pct(0) }} of the no-shows in this report were entered as a cancellation after the appointment had started. They are counted as no-shows here; asking clinics to use the no-show status would make VetOne's own numbers reliable.</li>
-    </ul>
+    <div class="split">
+      <div class="split-intro">
+        <div class="eyebrow">What the data shows</div>
+        <h2 class="h2-serif">What the last 28 days tell us.</h2>
+        <p class="body-sm">Observations recalculated from VetOne every morning, with the lever we would try first for each.</p>
+      </div>
+      <ol class="findings">
+        {% if findings.flagged %}
+        <li class="finding">
+          <div class="meta tag">Clinics</div>
+          <h3 class="h4">{{ findings.flagged|length }} clinics stand out.</h3>
+          <p class="body-sm">{% for c in findings.flagged %}{{ c.clinic_name | replace("Nordvet ", "") }} ({{ c.no_show_rate_28d|pct }}{{ ", " ~ c.trend if c.trend != "steady" }}){{ ", " if not loop.last else "" }}{% endfor %}
+            against a network median of {{ findings.median|pct }}.
+            {% if findings.all_vets_above_median %}Every vet in these clinics is above the network median, so it points to how the clinic books and reminds, not to individual vets.{% endif %}</p>
+        </li>
+        {% endif %}
+        {% if findings.lead_short and findings.lead_long %}
+        <li class="finding">
+          <div class="meta tag">Booking lead time</div>
+          <h3 class="h4">The further ahead the booking, the more no-shows.</h3>
+          <p class="body-sm">Appointments booked less than a day ahead are missed {{ findings.lead_short.rate_all|pct }} of the time; booked 14+ days ahead, {{ findings.lead_long.rate_all|pct }}
+            ({{ findings.lead_long.rate_flagged|pct }} in the flagged clinics). A reminder a day or two before long-lead appointments is the cheapest lever to try first.</p>
+        </li>
+        {% endif %}
+        <li class="finding">
+          <div class="meta tag">Service mix</div>
+          <h3 class="h4">Surgery and dental are rarely missed but expensive when they are.</h3>
+          <p class="body-sm">They are {{ findings.high_value_share_of_no_shows|pct(0) }} of no-shows but {{ findings.high_value_share_of_value|pct(0) }} of the estimated value lost in the last 28 days. Deposits or confirmation calls for these could pay for themselves.</p>
+        </li>
+        <li class="finding">
+          <div class="meta tag">Patients</div>
+          <h3 class="h4">Repeat no-shows matter.</h3>
+          <p class="body-sm">{{ findings.repeat.repeat_patients|num }} patients have missed two or more appointments since {{ findings.history_start.strftime('%-d %B') }}; they account for {{ findings.repeat.share_of_no_shows_from_repeaters|pct(0) }} of all no-shows.</p>
+        </li>
+        <li class="finding">
+          <div class="meta tag">Data quality</div>
+          <h3 class="h4">No-shows are recorded inconsistently.</h3>
+          <p class="body-sm">{{ findings.after_start_share|pct(0) }} of the no-shows in this report were entered as a cancellation after the appointment had started. They are counted as no-shows here; asking clinics to use the no-show status would make VetOne's own numbers reliable.</p>
+        </li>
+      </ol>
+    </div>
   </section>
 
-  <section aria-label="Where the money goes">
+  <section aria-label="Cost and drivers">
+    <div class="section-head">
+      <div class="eyebrow">Cost and drivers</div>
+      <h2 class="h2">What no-shows cost, and what drives them.</h2>
+      <p class="body-sm">Value uses assumed prices per service, since VetOne holds no billing data. Drivers compare the flagged clinics with the rest of the network.</p>
+    </div>
     <div class="two-col">
-      <div>
-        <h2>Where the money goes</h2>
-        <div class="note">Estimated value of no-shows by service, last 28 days (DKK, assumed prices)</div>
-        <div class="hbars">
-          {% for s in services %}
-          <div class="cat">{{ s.service | replace("_", "-") | capitalize }}</div>
-          <div class="bar-row" title="{{ s.no_shows }} no-shows, {{ (s.no_show_minutes / 60)|num }} vet hours">
-            <div class="bar s1" style="width: {{ (85 * s.no_show_value_dkk / service_max) | round(1) }}%"></div>
-            <span>{{ s.no_show_value_dkk|num }}</span>
+      <div class="panel">
+        <div class="strip"><span>Value lost by service · 28 days</span><span class="count">03</span></div>
+        <div class="chart">
+          <h3 class="h4">Where the money goes</h3>
+          <p class="note">Estimated value of no-shows, DKK</p>
+          <div class="hbars">
+            {% for s in services %}
+            <div class="cat">{{ s.service | replace("_", "-") | capitalize }}</div>
+            <div class="bar-row" title="{{ s.no_shows }} no-shows, {{ (s.no_show_minutes / 60)|num }} vet hours">
+              <div class="bar s1" style="width: {{ (85 * s.no_show_value_dkk / service_max) | round(1) }}%"></div>
+              <span>{{ s.no_show_value_dkk|num }}</span>
+            </div>
+            {% endfor %}
           </div>
-          {% endfor %}
         </div>
-        <table style="margin-top: 16px">
+        <div class="table-wrap">
+        <table>
           <thead><tr><th>Service</th><th class="n">No-shows</th><th class="n">Rate</th><th class="n">Vet hours</th><th class="n">Late cancel. DKK</th></tr></thead>
           <tbody>
           {% for s in services %}
@@ -347,44 +396,53 @@
           {% endfor %}
           </tbody>
         </table>
+        </div>
       </div>
 
-      <div>
-        <h2>What drives no-shows</h2>
-        <div class="note">No-show rate, last 12 weeks: flagged clinics compared with the rest</div>
-        <div class="legend"><span><span class="key s2"></span>Flagged clinics</span><span><span class="key s1"></span>Other clinics</span></div>
-        {% for dimension, title in [("lead_time", "Booked how far ahead"), ("service", "Service")] %}
-        <div class="note" style="margin-top: 14px; color: var(--text-primary)">{{ title }}</div>
-        <div class="hbars">
-          {% for r in drivers[dimension] %}
-          <div class="cat">{{ r.bucket | replace("_", "-") | capitalize }}</div>
-          <div class="bars">
-            <div class="bar-row" title="Flagged clinics: {{ r.rate_flagged|pct }}">
-              <div class="bar s2" style="width: {{ (80 * (r.rate_flagged or 0) / driver_max) | round(1) }}%"></div><span>{{ r.rate_flagged|pct(0) }}</span>
+      <div class="panel">
+        <div class="strip"><span>No-show drivers · 12 weeks</span><span class="count">04</span></div>
+        <div class="chart">
+          <h3 class="h4">What drives no-shows</h3>
+          <p class="note">No-show rate, flagged clinics compared with the rest</p>
+          <div class="legend"><span><span class="key s2"></span>Flagged clinics</span><span><span class="key s1"></span>Other clinics</span></div>
+          {% for dimension, title in [("lead_time", "Booked how far ahead"), ("service", "Service")] %}
+          <div class="group-title tag">{{ title }}</div>
+          <div class="hbars">
+            {% for r in drivers[dimension] %}
+            <div class="cat">{{ r.bucket | replace("_", "-") | capitalize }}</div>
+            <div class="bars">
+              <div class="bar-row" title="Flagged clinics: {{ r.rate_flagged|pct }}">
+                <div class="bar s2" style="width: {{ (80 * (r.rate_flagged or 0) / driver_max) | round(1) }}%"></div><span>{{ r.rate_flagged|pct(0) }}</span>
+              </div>
+              <div class="bar-row" title="Other clinics: {{ r.rate_other|pct }}">
+                <div class="bar s1" style="width: {{ (80 * (r.rate_other or 0) / driver_max) | round(1) }}%"></div><span>{{ r.rate_other|pct(0) }}</span>
+              </div>
             </div>
-            <div class="bar-row" title="Other clinics: {{ r.rate_other|pct }}">
-              <div class="bar s1" style="width: {{ (80 * (r.rate_other or 0) / driver_max) | round(1) }}%"></div><span>{{ r.rate_other|pct(0) }}</span>
-            </div>
+            {% endfor %}
           </div>
           {% endfor %}
         </div>
-        {% endfor %}
       </div>
     </div>
   </section>
 
   <section aria-label="Definitions">
-    <h2>How these numbers are calculated</h2>
-    <dl class="defs">
-      <dt>No-show rate</dt><dd>No-shows ÷ (attended + no-shows). Cancelled and not-yet-marked appointments are left out.</dd>
-      <dt>No-show</dt><dd>Marked no-show in VetOne, or cancelled after the appointment start time.</dd>
-      <dt>Late cancellation</dt><dd>Cancelled less than 24 hours before the start. The slot is usually lost, but it is not counted as a no-show.</dd>
-      <dt>Not yet marked</dt><dd>Still "booked" in VetOne after the appointment ended. The day is provisional until these are resolved.</dd>
-      <dt>Vet hours lost</dt><dd>Booked duration of the no-show appointments.</dd>
-      <dt>Est. value</dt><dd>Assumed price per service (VetOne has no billing data):
-        {% for p in prices %}{{ p.service | replace("_", "-") }} {{ p.assumed_price_dkk|num }}{{ ", " if not loop.last }}{% endfor %} DKK. Swedish clinics use the same DKK values. Edit config/service_prices.csv to change them.</dd>
-      <dt>Days</dt><dd>Clinic local time. The report covers the last day with appointments, so Monday's report shows Saturday.</dd>
-    </dl>
+    <div class="split">
+      <div class="split-intro">
+        <div class="eyebrow">Method</div>
+        <h2 class="h3">How these numbers are calculated.</h2>
+      </div>
+      <dl class="defs">
+        <dt>No-show rate</dt><dd>No-shows ÷ (attended + no-shows). Cancelled and not-yet-marked appointments are left out.</dd>
+        <dt>No-show</dt><dd>Marked no-show in VetOne, or cancelled after the appointment start time.</dd>
+        <dt>Late cancellation</dt><dd>Cancelled less than 24 hours before the start. The slot is usually lost, but it is not counted as a no-show.</dd>
+        <dt>Not yet marked</dt><dd>Still "booked" in VetOne after the appointment ended. The day is provisional until these are resolved.</dd>
+        <dt>Vet hours lost</dt><dd>Booked duration of the no-show appointments.</dd>
+        <dt>Est. value</dt><dd>Assumed price per service (VetOne has no billing data):
+          {% for p in prices %}{{ p.service | replace("_", "-") }} {{ p.assumed_price_dkk|num }}{{ ", " if not loop.last }}{% endfor %} DKK. Swedish clinics use the same DKK values. Edit config/service_prices.csv to change them.</dd>
+        <dt>Days</dt><dd>Clinic local time. The report covers the last day with appointments, so Monday's report shows Saturday.</dd>
+      </dl>
+    </div>
     <p class="note">Generated {{ generated_local.strftime("%-d %b %Y %H:%M") }} from VetOne data synced {{ synced_local.strftime("%-d %b %H:%M") }}.</p>
   </section>
 </main>
