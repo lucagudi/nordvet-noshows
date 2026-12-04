@@ -33,6 +33,12 @@ def cmd_report(args: argparse.Namespace) -> None:
         render(con, settings.output_dir)
 
 
+def cmd_run(args: argparse.Namespace) -> None:
+    cmd_sync(args)
+    cmd_transform(args)
+    cmd_report(args)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nordvet", description="Nordvet no-show pipeline")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -45,6 +51,10 @@ def main(argv: list[str] | None = None) -> int:
         func=cmd_transform
     )
     commands.add_parser("report", help="render the morning report to the output folder").set_defaults(func=cmd_report)
+
+    run_parser = commands.add_parser("run", help="sync, transform and report: the daily job")
+    run_parser.add_argument("--full", action="store_true", help="re-pull all history before rebuilding")
+    run_parser.set_defaults(func=cmd_run)
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
