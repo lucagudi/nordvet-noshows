@@ -177,8 +177,21 @@
   .defs dd { font-size: 15px; line-height: 1.375; color: var(--ink-60); }
   .defs dt:first-of-type, .defs dd:first-of-type { padding-top: 0; }
 
+  .footer { margin-top: clamp(64px, 9vw, 128px); background: var(--night); color: var(--paper); padding: clamp(32px, 4.5vw, 56px) clamp(20px, 3.5vw, 56px) 24px; }
+  .footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
+  .footer .brand { font-size: 28px; font-weight: 500; letter-spacing: -0.025em; line-height: 1; }
+  .footer .brand span { display: block; margin-top: 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; color: rgb(240 240 240 / 0.6); }
+  .footer dt { margin-bottom: 10px; color: rgb(240 240 240 / 0.5); }
+  .footer dd { font-size: 14px; line-height: 1.5; }
+  .footer-base {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: clamp(40px, 5vw, 72px); padding-top: 16px;
+    border-top: 1px solid rgb(240 240 240 / 0.12); font-size: 13px; color: rgb(240 240 240 / 0.6);
+  }
+  .footer-base strong { color: var(--paper); font-weight: 500; }
+
   @media (max-width: 900px) {
     .two-col, .hero-grid, .notice, .section-head, .split { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
     .chip.meta { display: none; }
     .kpis { grid-template-columns: 1fr 1fr; gap: 28px 0; }
     .kpi.hero { grid-column: 1 / -1; padding: 0; }
@@ -189,7 +202,7 @@
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     main { max-width: none; padding: 0; }
     section { padding-top: 32px; }
-    .panel, tr, .finding, .chart { break-inside: avoid; }
+    .panel, tr, .finding, .chart, .footer { break-inside: avoid; }
   }
 </style>
 </head>
@@ -443,8 +456,29 @@
         <dt>Days</dt><dd>Clinic local time. The report covers the last day with appointments, so Monday's report shows Saturday.</dd>
       </dl>
     </div>
-    <p class="note">Generated {{ generated_local.strftime("%-d %b %Y %H:%M") }} from VetOne data synced {{ synced_local.strftime("%-d %b %H:%M") }}.</p>
   </section>
+
+  <footer class="footer panel">
+    <div class="footer-grid">
+      <div class="brand">Nordvet<span>No-show report · Head of Operations</span></div>
+      <dl>
+        <dt class="tag">Generated</dt>
+        <dd>{{ generated_local.strftime("%-d %b %Y, %H:%M") }}</dd>
+      </dl>
+      <dl>
+        <dt class="tag">Data</dt>
+        <dd>VetOne, synced {{ synced_local.strftime("%-d %b %H:%M") }}<br>{{ ctx.window_start.strftime("%-d %b") }} – {{ ctx.report_date.strftime("%-d %b %Y") }}</dd>
+      </dl>
+      <dl>
+        <dt class="tag">Prices</dt>
+        <dd>Assumed per service<br>config/service_prices.csv</dd>
+      </dl>
+    </div>
+    <div class="footer-base">
+      <span>Aggregates only. No patient-level data leaves the database.</span>
+      <span>Operational AI by <strong>Heyra®</strong></span>
+    </div>
+  </footer>
 </main>
 </body>
 </html>
