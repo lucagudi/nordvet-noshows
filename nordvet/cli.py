@@ -8,6 +8,7 @@ from nordvet.api import VetOneClient
 from nordvet.config import load_settings
 from nordvet.db import connect
 from nordvet.ingest import sync
+from nordvet.report import render
 from nordvet.transform import transform
 
 log = logging.getLogger("nordvet")
@@ -26,6 +27,12 @@ def cmd_transform(args: argparse.Namespace) -> None:
         transform(con)
 
 
+def cmd_report(args: argparse.Namespace) -> None:
+    settings = load_settings(require_api=False)
+    with connect(settings.db_path) as con:
+        render(con, settings.output_dir)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="nordvet", description="Nordvet no-show pipeline")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -37,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("transform", help="rebuild all models from the raw data (no API calls)").set_defaults(
         func=cmd_transform
     )
+    commands.add_parser("report", help="render the morning report to the output folder").set_defaults(func=cmd_report)
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
