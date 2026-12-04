@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import logging
 from datetime import datetime
 from pathlib import Path
@@ -142,7 +143,7 @@ def build_context(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
         "day": day,
         "window": window,
         "daily_spark": sparkline([d["no_show_rate"] for d in daily], max(d["no_show_rate"] or 0 for d in daily),
-                                 width=160, height=32),
+                                 width=360, height=64),
         "clinics": clinics,
         "max_rate": max_rate,
         "services": services,
@@ -162,12 +163,20 @@ def _num(value: float | None) -> str:
     return "–" if value is None else f"{value:,.0f}"
 
 
+def _font_data_uris() -> dict[str, str]:
+    """Fonts are inlined so the report renders the same as an email attachment or offline."""
+    return {
+        path.stem: "data:font/woff2;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+        for path in sorted((TEMPLATES_DIR / "fonts").glob("*.woff2"))
+    }
+
+
 def render(con: duckdb.DuckDBPyConnection, output_dir: Path) -> Path:
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR), autoescape=select_autoescape(["html", "j2"]))
     env.filters["pct"] = _pct
     env.filters["num"] = _num
     context = build_context(con)
-    html = env.get_template("report.html.j2").render(**context)
+    html = env.get_template("report.html.j2").render(**context, fonts=_font_data_uris())
 
     output_dir.mkdir(parents=True, exist_ok=True)
     latest = output_dir / "report.html"

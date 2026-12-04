@@ -8,6 +8,10 @@ VetOne API ──► sync (Python) ──► DuckDB raw tables ──► SQL mod
                retries            untouched JSON        fct → rpt       file
 ```
 
+The report is one self-contained HTML file (fonts included) that renders the same in a browser, as an email attachment or printed. The screenshot below is from the 3 December 2026 run:
+
+<a href="docs/report.png"><img src="docs/report.png" alt="Morning no-show report: network numbers, clinic scorecard, findings, cost and driver charts" width="720"></a>
+
 ## How to run it
 
 Requires Python 3.11+.
