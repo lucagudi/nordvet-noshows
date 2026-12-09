@@ -2,11 +2,9 @@
 
 A daily pipeline that pulls bookings from the VetOne API and produces a one-page morning report: how each of Nordvet's 38 clinics did on no-shows yesterday, which clinics have a real problem, and what it costs.
 
-```
-VetOne API ──► sync (Python) ──► DuckDB raw tables ──► SQL models ──► report.html ──► Mette's inbox / Teams
-               incremental,       append-only,         stg → int →     one static
-               retries            untouched JSON        fct → rpt       file
-```
+<a href="docs/architecture.svg"><img src="docs/architecture.png" alt="Architecture: clinic front desks record appointments in VetOne; at 06:00 an Azure Container Apps Job syncs changes into DuckDB on Azure Files, rebuilds the SQL models and renders the report to Blob Storage; at 07:00 Power Automate emails it to Mette and posts it in Teams; Azure Monitor alerts IT if a run fails" width="900"></a>
+
+The diagram shows where each piece runs on Azure, who uses the output and what happens on a normal day (numbered steps). Click it for the full-resolution SVG.
 
 The report is one self-contained HTML file (fonts included) that renders the same in a browser, as an email attachment or printed. The screenshot below is from the 3 December 2026 run:
 
